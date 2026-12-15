@@ -1,3 +1,4 @@
+import importlib.metadata
 import json
 from collections.abc import Callable
 
@@ -77,6 +78,15 @@ class TestStringSearch:
         assert request.headers["authorization"] == f"Bearer {API_KEY}"
         assert recorder.payload == {"query": "running shoes"}
         assert json.loads(out)["results"] == [{"position": 1}, {"position": 2}]
+
+    def test_names_the_package_and_its_version_in_the_user_agent(self):
+        tool, recorder = search_tool(results_body(1))
+
+        tool.invoke({"query": "q"})
+
+        version = importlib.metadata.version("langchain-string")
+        sent = recorder.requests[-1].headers["user-agent"]
+        assert sent == f"langchain-string/{version}"
 
     def test_sends_engine_country_language_and_search_count(self):
         tool, recorder = search_tool(results_body(1, 2, 3), max_results=2)
