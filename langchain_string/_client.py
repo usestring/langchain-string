@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.metadata
 from typing import Any
 
 import httpx
@@ -14,13 +15,24 @@ DEFAULT_TIMEOUT = 600.0
 
 _BODY_EXCERPT_LIMIT = 2000
 
+try:
+    _USER_AGENT = f"langchain-string/{importlib.metadata.version('langchain-string')}"
+except importlib.metadata.PackageNotFoundError:
+    # A copy run from source, not installed, has no package metadata.
+    _USER_AGENT = "langchain-string"
+
 
 def _url(base_url: str, path: str) -> str:
     return f"{base_url.rstrip('/')}{path}"
 
 
-def _headers(api_key: str) -> dict[str, str]:
-    return {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+def _headers(client: httpx.Client | httpx.AsyncClient, api_key: str) -> dict[str, str]:
+    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+    # A request's headers override its client's, so replace only httpx's default and
+    # keep a User-Agent the caller set on their own client.
+    if client.headers.get("user-agent", "").startswith("python-httpx/"):
+        headers["User-Agent"] = _USER_AGENT
+    return headers
 
 
 def error_message(response: httpx.Response) -> str:
@@ -74,7 +86,7 @@ def post(
     try:
         response = client.post(
             _url(base_url, path),
-            headers=_headers(api_key),
+            headers=_headers(client, api_key),
             json=payload,
             timeout=timeout,
         )
@@ -94,7 +106,7 @@ async def apost(
     try:
         response = await client.post(
             _url(base_url, path),
-            headers=_headers(api_key),
+            headers=_headers(client, api_key),
             json=payload,
             timeout=timeout,
         )
