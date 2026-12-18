@@ -19,7 +19,8 @@ uv add langchain-string
 
 ## Credentials
 
-Get an API key at [usestring.ai](https://usestring.ai) and set it:
+Sign up at [portal.usestring.ai](https://portal.usestring.ai/sign-up?utm_source=langchain), create
+a key under [Settings](https://portal.usestring.ai/settings?utm_source=langchain), and set it:
 
 ```bash
 export STRING_API_KEY=...
@@ -57,7 +58,7 @@ print(fetch.invoke({"url": "https://example.com"}))
 ```
 
 Pass `execute_js=True` when a JavaScript-rendered site comes back empty, and `country_code="GB"` to
-route the request through a specific country. When the site answers with an error status, such as a
+fetch the page from a specific country. When the site answers with an error status, such as a
 404, the output says so above the page it returned.
 
 ### Invoke with a ToolCall
@@ -140,9 +141,10 @@ configured on PyPI first.
 
 ## Docs
 
-- LangChain guide: https://portal.usestring.ai/docs/guides/langchain
-- REST API: https://portal.usestring.ai/docs/api-reference/overview
-- MCP server: https://portal.usestring.ai/docs/mcp/overview
+- Fetch: https://docs.usestring.ai/fetch/overview
+- Search: https://docs.usestring.ai/search
+- REST API: https://docs.usestring.ai/api-reference/overview
+- Pricing: https://docs.usestring.ai/get-started/pricing
 
 ## License
 
